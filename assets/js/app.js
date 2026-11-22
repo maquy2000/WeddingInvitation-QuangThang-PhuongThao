@@ -166,6 +166,7 @@ function renderConfig() {
   attr("giftImage", "src", asset(config.images.gift));
   cssImage("--bg-image", config.images.background);
   cssImage("--wave-image", config.images.wave);
+  document.documentElement.classList.toggle("no-bg-overlay", config.ui.backgroundOverlay === false);
   if (musicEnabled) attr("bgMusic", "src", asset(config.music.src));
 
   applyVisibilityConfig();

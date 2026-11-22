@@ -65,7 +65,7 @@ Khi deploy, `scripts/build-site.js` tạo sẵn dữ liệu riêng cho từng th
 | Thông tin chung | Tên chú rể, cô dâu; nhạc nền; tự cuộn trang |
 | Nhà trai & nhà gái | Bật/tắt thiệp từng nhà, địa chỉ, link Google Maps, ảnh bản đồ, giờ tiệc (cỗ), giờ lễ, ngày đếm ngược, ngày hiển thị, tiêu đề lời mời |
 | Bìa | Dòng chữ, nút mở thiệp, ảnh bìa |
-| Ảnh nền | Ảnh nền nội dung thiệp, ảnh trang trí khung trang chủ (wave). Để trống = ảnh mặc định |
+| Ảnh nền | Ảnh nền nội dung thiệp, ảnh trang trí khung trang chủ (wave). Để trống = ảnh mặc định. Ô *Phủ lớp kem lên ảnh nền*: bỏ chọn để ảnh nền hiện đúng màu (dùng cho nền có màu riêng, ví dụ nền xanh sage) |
 | Trang chủ & đếm ngược | Lời giới thiệu, mô tả, bật/tắt đồng hồ |
 | Ảnh cặp đôi & lời mời | Ảnh cặp đôi, khung lời mời |
 | Buổi lễ | Tiêu đề phần lễ của 2 nhà |
@@ -89,6 +89,15 @@ Mỗi phần có checkbox **Hiển thị phần này**, áp dụng cho cả 2 th
 2. Mở `Setting/index.html` của bản copy, kiểm tra rồi bấm **Lưu** (để bổ sung trường mới vào dữ liệu nếu có).
 
 Nếu lỡ ghi đè `config-setting.js`, dùng **Nhập dữ liệu…** với file `config-setting.js` cũ (lấy từ git hoặc bản sao lưu) rồi bấm Lưu.
+
+### Dọn file thừa
+
+Bấm **Dọn file thừa…** để xóa ảnh/nhạc trong `assets/images/` và `assets/audio/` (kể cả thư mục con như `album/`) không còn dùng, ví dụ ảnh đã bỏ khỏi album hay ảnh tải lên rồi đổi ảnh khác. Bản deploy nhẹ hơn vì không mang theo các file này.
+
+- Một file được coi là **đang dùng** nếu dữ liệu Setting có đường dẫn tới nó (kể cả phần đang ẩn, nhà đã tắt thiệp), hoặc code (`index.html`, trang thiệp, `assets/css`, `assets/js`) có nhắc tới tên file (ảnh nền / wave mặc định, icon).
+- Trang liệt kê các file sẽ xóa kèm dung lượng và hỏi xác nhận. File bị xóa **không vào Thùng rác**, chỉ lấy lại được từ git hoặc file sao lưu (**Xuất dữ liệu** trước nếu chưa chắc).
+- Đang có thay đổi chưa lưu thì trang yêu cầu bấm Lưu trước, để không xóa nhầm file thiệp đang dùng.
+- Cần Chrome/Edge và chọn thư mục gốc của project.
 
 ### Tắt thiệp một nhà
 
@@ -148,6 +157,8 @@ Test kiểm tra:
 - Thứ tự tên và thứ tự nhà đúng theo từng thiệp.
 - Sửa Setting thì cả 2 thiệp đổi theo.
 - Không còn đường dẫn `../`.
+- Ảnh nền / wave mặc định mà code dùng có trong project; dữ liệu cũ vẫn phủ lớp kem lên ảnh nền.
+- Dọn file thừa chỉ chọn file mà dữ liệu Setting và code đều không dùng.
 
 ## Publish bằng GitHub Pages
 

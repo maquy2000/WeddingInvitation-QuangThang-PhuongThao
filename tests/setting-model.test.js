@@ -154,7 +154,7 @@ for (const p of ["index.html", "Groom/index.html", "Bride/index.html", "assets/j
 }
 const builtSetting = fs.readFileSync(path.join(site, "assets/js/config-setting.js"), "utf8");
 assert.ok(!builtSetting.includes("WEDDING_SETTING ="), "bản deploy không được chứa dữ liệu Setting");
-for (const p of ["Setting", "tests", "scripts", ".git", ".github"]) {
+for (const p of ["Setting", "tests", "scripts", ".git", ".github", "CLAUDE.md"]) {
   assert.ok(!fs.existsSync(path.join(site, p)), `bản deploy không được có ${p}`);
 }
 for (const side of M.SIDES) {
@@ -164,5 +164,38 @@ for (const side of M.SIDES) {
   }
 }
 fs.rmSync(site, { recursive: true, force: true });
+
+// Ảnh nền: dữ liệu cũ chưa có tùy chọn lớp phủ thì vẫn phủ lớp kem như trước; thiệp mang theo lựa chọn này.
+assert.strictEqual(M.normalizeModel({ couple: {}, families: {} }).ui.backgroundOverlay, true);
+const noOverlay = M.normalizeModel({ couple: {}, families: {}, ui: { backgroundOverlay: false } });
+assert.strictEqual(M.buildConfig(noOverlay, "groom").ui.backgroundOverlay, false);
+
+// Ảnh mặc định mà code dùng khi để trống ảnh nền / wave phải có trong project.
+for (const file of ["assets/css/style.css", "index.html"]) {
+  const dir = path.dirname(path.join(root, file));
+  for (const [, url] of fs.readFileSync(path.join(root, file), "utf8").matchAll(/url\("((?:\.\.\/)?(?:assets\/)?images\/[^"]+)"\)/g)) {
+    assert.ok(fs.existsSync(path.resolve(dir, url)), `${file}: không có ảnh mặc định ${url}`);
+  }
+}
+
+// Dọn file thừa: giữ file dữ liệu đang dùng (không phân biệt hoa/thường) và file code nhắc tới tên; còn lại là thừa.
+assert.deepStrictEqual(M.unusedAssets(real, M.assetPaths(real), ""), []);
+const clean = M.normalizeModel({
+  couple: {},
+  families: {},
+  images: { cover: "assets/images/Bia.JPG" },
+  album: [{ src: "assets/images/album/a.jpg" }],
+  music: { src: "assets/audio/nhac.mp3" }
+});
+assert.deepStrictEqual(M.unusedAssets(clean, [
+  "assets/images/bia.jpg",
+  "assets/images/album/a.jpg",
+  "assets/images/album/b.jpg",
+  "assets/images/icon/heart.png",
+  "assets/images/background1.svg",
+  "assets/audio/nhac.mp3",
+  "assets/audio/cu.mp3"
+], '<link rel="icon" href="../assets/images/icon/heart.png"> url("../images/background1.svg")'),
+["assets/images/album/b.jpg", "assets/audio/cu.mp3"]);
 
 console.log("OK - setting-model");

@@ -7,7 +7,7 @@ const vm = require("vm");
 const M = require("../assets/js/setting-model.js");
 
 const root = path.join(__dirname, "..");
-const SKIP = new Set([".git", ".github", ".claude", "_site", "docs", "scripts", "tests", "Setting", "README.md", ".gitignore",
+const SKIP = new Set([".git", ".github", ".claude", "_site", "docs", "scripts", "tests", "Setting", "README.md", "CLAUDE.md", ".gitignore",
   "assets/js/config-setting.js", "assets/js/setting.js"]);
 
 function build(outDir) {

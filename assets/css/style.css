@@ -20,8 +20,12 @@ body {
   color: var(--text);
   background:
     linear-gradient(rgba(255, 250, 244, 0.4), rgba(255, 250, 244, 0.6)),
-    var(--bg-image, url("../images/backgrounds/background1.svg")) center / cover fixed no-repeat,
+    var(--bg-image, url("../images/background1.svg")) center / cover fixed no-repeat,
     var(--bg);
+}
+/* Setting bỏ chọn "Phủ lớp kem lên ảnh nền": ảnh nền hiện đúng màu. */
+html.no-bg-overlay body {
+  background: var(--bg-image, url("../images/background1.svg")) center / cover fixed no-repeat, var(--bg);
 }
 a { text-decoration: none; }
 img { display: block; width: 100%; }
@@ -102,7 +106,7 @@ button { cursor: pointer; }
   text-align: center;
   background:
     linear-gradient(rgba(255, 252, 248, 0.5), rgba(255, 252, 248, 0.7)),
-    var(--wave-image, url("../images/backgrounds/section-wave.svg")) center / cover no-repeat;
+    var(--wave-image, url("../images/section-wave.svg")) center / cover no-repeat;
 }
 .eyebrow {
   margin: 0 0 10px;

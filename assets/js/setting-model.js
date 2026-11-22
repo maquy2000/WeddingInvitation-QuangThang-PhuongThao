@@ -49,6 +49,8 @@
       ui: {
         autoScroll: true,
         albumLimit: 0,
+        // false = ảnh nền hiện đúng màu, không phủ lớp kem làm dịu.
+        backgroundOverlay: true,
         sections: {
           home: true,
           story: true,
@@ -179,6 +181,14 @@
     return [...new Set(paths.filter(isProjectAsset))];
   }
 
+  // File ảnh/nhạc thừa (nút "Dọn file thừa" trong Setting): dữ liệu Setting không dùng và code (html/css/js) không nhắc tới tên file.
+  // So sánh không phân biệt hoa/thường (Windows vẫn mở được ảnh gõ sai hoa/thường), nghi ngờ đang dùng thì giữ lại.
+  function unusedAssets(model, files, codeText) {
+    const used = new Set(assetPaths(model).map(path => path.toLowerCase()));
+    const code = codeText.toLowerCase();
+    return files.filter(path => !used.has(path.toLowerCase()) && !code.includes(path.split("/").pop().toLowerCase()));
+  }
+
   // File sao lưu: dữ liệu Setting + ảnh/nhạc đang dùng (dạng data URL, key là đường dẫn trong project).
   function serializeBackup(model, files) {
     return JSON.stringify({ format: BACKUP_FORMAT, version: 1, exportedAt: new Date().toISOString(), setting: model, files });
@@ -215,7 +225,7 @@
     return { "assets/js/config-setting.js": serializeSetting(model) };
   }
 
-  const api = { SIDES, ORIENTATIONS, orientationOf, defaultModel, normalizeModel, buildConfig, serializeConfig, serializeSetting, isProjectAsset, assetPaths, serializeBackup, parseSettingText, configFiles };
+  const api = { SIDES, ORIENTATIONS, orientationOf, defaultModel, normalizeModel, buildConfig, serializeConfig, serializeSetting, isProjectAsset, assetPaths, unusedAssets, serializeBackup, parseSettingText, configFiles };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SettingModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

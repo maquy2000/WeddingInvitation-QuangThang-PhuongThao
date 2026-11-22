@@ -27,15 +27,16 @@ window.WEDDING_SETTING = {
     "thanksMessage": "Sự hiện diện của bạn là niềm vui và vinh hạnh cho gia đình chúng tôi."
   },
   "images": {
-    "cover": "assets/images/background1.svg",
+    "cover": "assets/images/sage-cover.svg",
     "couple": "assets/images/main-BOP09847.JPG",
     "gift": "assets/images/d3.svg",
-    "background": "assets/images/background1.svg",
-    "wave": "assets/images/section-wave.svg"
+    "background": "assets/images/sage-botanical.svg",
+    "wave": "assets/images/sage-wave.svg"
   },
   "ui": {
     "autoScroll": true,
     "albumLimit": 0,
+    "backgroundOverlay": false,
     "sections": {
       "home": true,
       "story": true,
@@ -85,16 +86,16 @@ window.WEDDING_SETTING = {
       "label": "Nhà trai",
       "invitationTitle": "Tiệc cưới tại nhà trai",
       "dates": {
-        "weddingDate": "2026-12-05T00:00:00+07:00",
-        "coverDate": "Thứ 7, 5 tháng 12, 2026",
-        "displayDate": "Thứ 7 5.12.2026"
+        "weddingDate": "2026-12-06T00:00:00+07:00",
+        "coverDate": "Chủ nhật, ngày 6 tháng 12, 2026",
+        "displayDate": "Chủ nhật, ngày 6 tháng 12, 2026"
       },
       "reception": {
         "title": "Tiệc cưới - Nhà trai",
-        "time": "16:00, Thứ 7 5/12/2026"
+        "time": "16:00, Thứ 7 ngày 5/12/2026"
       },
       "ceremony": {
-        "title": "Lễ tân hôn - Nhà trai",
+        "title": "Lễ thành hôn - Nhà trai",
         "time": "13:05, Chủ nhật 6/12/2026"
       },
       "address": "Thôn Tam Hiệp 3, Xã Hát Môn, Hà Nội",
@@ -108,13 +109,13 @@ window.WEDDING_SETTING = {
       "label": "Nhà gái",
       "invitationTitle": "Tiệc cưới tại nhà gái",
       "dates": {
-        "weddingDate": "2026-12-05T00:00:00+07:00",
-        "coverDate": "Thứ 7, 5 tháng 12, 2026",
-        "displayDate": "Thứ 7 5.12.2026"
+        "weddingDate": "2026-12-06T00:00:00+07:00",
+        "coverDate": "Chủ nhật, ngày 6 tháng 12, 2026",
+        "displayDate": "Chủ nhật, ngày 6 tháng 12, 2026"
       },
       "reception": {
         "title": "Tiệc cưới - Nhà gái",
-        "time": "16:00, Thứ 7 5/12/2026"
+        "time": "16:00, Thứ 7 ngày 5/12/2026"
       },
       "ceremony": {
         "title": "Lễ vu quy - Nhà gái",

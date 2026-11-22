@@ -59,9 +59,10 @@ const sections = [
   {
     id: "backgrounds",
     title: "Ảnh nền",
-    note: "Để trống = dùng ảnh mặc định. Áp dụng cho cả 2 thiệp và trang chọn thiệp.",
+    note: "Để trống = dùng ảnh mặc định. Áp dụng cho cả 2 thiệp và trang chọn thiệp. Ảnh nền có màu riêng (ví dụ nền xanh sage) thì bỏ chọn ô phủ lớp kem để giữ đúng màu.",
     fields: [
       { path: "images.background", label: "Ảnh nền nội dung thiệp (sau khi mở thiệp)", type: "image", wide: true },
+      { path: "ui.backgroundOverlay", label: "Phủ lớp kem lên ảnh nền cho dịu (bỏ chọn: ảnh nền hiện đúng màu)", type: "checkbox", wide: true },
       { path: "images.wave", label: "Ảnh trang trí khung trang chủ (wave)", type: "image", wide: true }
     ]
   },
@@ -732,6 +733,70 @@ async function importData() {
   setStatus(`Đã nhập dữ liệu từ "${file.name}".${note} Kiểm tra lại rồi bấm Lưu để cập nhật 2 thiệp.`, "ok");
 }
 
+// Dọn file thừa: xóa ảnh/nhạc trong assets/images, assets/audio mà dữ liệu Setting không dùng và code không nhắc tới.
+// Đọc cả code (trang thiệp, css, js) để không xóa ảnh mặc định như ảnh nền, icon.
+const CODE_FILES = ["index.html", "Groom/index.html", "Bride/index.html", "Setting/index.html"];
+
+async function cleanFiles() {
+  if (!window.showDirectoryPicker) {
+    alert("Trình duyệt này không xóa file được. Hãy dùng Chrome hoặc Edge.");
+    return;
+  }
+  if (dirty) {
+    alert("Bạn có thay đổi chưa lưu. Hãy bấm Lưu trước, để không xóa nhầm ảnh/nhạc mà thiệp đang dùng.");
+    return;
+  }
+  if (!(await ensureFolder())) {
+    setStatus("Chưa dọn: cần chọn thư mục gốc của project.", "error");
+    return;
+  }
+
+  setStatus("Đang tìm file thừa...");
+  let codeText = "";
+  for (const path of [...CODE_FILES, ...await listFiles("assets/css", /\.css$/i), ...await listFiles("assets/js", /\.js$/i)]) {
+    try {
+      codeText += await (await readProjectFile(path)).text();
+    } catch {
+      // Project không có file này.
+    }
+  }
+  const candidates = [...await listFiles(IMAGE_DIR, IMAGE_EXT), ...await listFiles(AUDIO_DIR, AUDIO_EXT)];
+  const unused = [];
+  for (const path of SettingModel.unusedAssets(model, candidates, codeText)) {
+    unused.push({ path, size: (await readProjectFile(path)).size });
+  }
+  if (!unused.length) {
+    setStatus("Không có file thừa: mọi ảnh/nhạc trong assets/images và assets/audio đều đang dùng.", "ok");
+    return;
+  }
+
+  const mb = bytes => (bytes / 1024 / 1024).toFixed(1);
+  const total = unused.reduce((sum, file) => sum + file.size, 0);
+  const list = unused.slice(0, 20).map(file => `• ${file.path} (${mb(file.size)} MB)`).join("\n")
+    + (unused.length > 20 ? `\n… và ${unused.length - 20} file khác` : "");
+  if (!confirm(`Xóa ${unused.length} file ảnh/nhạc không còn dùng (${mb(total)} MB) khỏi thư mục "${rootDir.name}"?\n\n${list}\n\nFile bị xóa không vào Thùng rác, chỉ lấy lại được từ git hoặc file sao lưu.`)) {
+    setStatus("Đã hủy dọn file thừa.");
+    return;
+  }
+
+  const failed = [];
+  for (const { path } of unused) {
+    const parts = path.split("/");
+    const name = parts.pop();
+    try {
+      await (await getDir(parts.join("/"))).removeEntry(name);
+    } catch {
+      failed.push(path);
+    }
+  }
+  await refreshFileLists();
+  if (failed.length) {
+    setStatus(`Đã xóa ${unused.length - failed.length} file. Không xóa được: ${failed.join(", ")}`, "error");
+  } else {
+    setStatus(`Đã xóa ${unused.length} file thừa (${mb(total)} MB).`, "ok");
+  }
+}
+
 async function save() {
   const files = SettingModel.configFiles(model);
   try {
@@ -768,6 +833,7 @@ document.getElementById("pickFolder").addEventListener("click", pickFolder);
 document.getElementById("save").addEventListener("click", save);
 document.getElementById("exportData").addEventListener("click", exportData);
 document.getElementById("importData").addEventListener("click", importData);
+document.getElementById("cleanFiles").addEventListener("click", cleanFiles);
 document.getElementById("reload").addEventListener("click", () => {
   if (dirty && !confirm("Bỏ các thay đổi chưa lưu?")) return;
   loadModel();

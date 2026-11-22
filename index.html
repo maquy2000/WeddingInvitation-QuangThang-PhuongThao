@@ -37,8 +37,13 @@
       padding: 24px;
       background:
         linear-gradient(rgba(255, 250, 244, 0.58), rgba(255, 250, 244, 0.82)),
-        var(--bg-image, url("assets/images/backgrounds/background1.svg")) center / cover fixed no-repeat,
+        var(--bg-image, url("assets/images/background1.svg")) center / cover fixed no-repeat,
         #faf5ef;
+    }
+
+    /* Setting bỏ chọn "Phủ lớp kem lên ảnh nền": ảnh nền hiện đúng màu. */
+    html.no-bg-overlay body {
+      background: var(--bg-image, url("assets/images/background1.svg")) center / cover fixed no-repeat, #faf5ef;
     }
 
     .shell {
@@ -46,7 +51,7 @@
       text-align: center;
       background:
         linear-gradient(rgba(255, 252, 248, 0.86), rgba(255, 252, 248, 0.92)),
-        var(--wave-image, url("assets/images/backgrounds/section-wave.svg")) center / cover no-repeat;
+        var(--wave-image, url("assets/images/section-wave.svg")) center / cover no-repeat;
       border: 1px solid var(--border);
       border-radius: 36px;
       padding: clamp(32px, 6vw, 64px);
@@ -182,14 +187,15 @@
   </main>
 
   <!-- Cả 2 file config đều gán window.WEDDING_CONFIG, nên đọc cờ enabled ngay sau mỗi file. -->
-  <script src="assets/js/config-setting.js?v=20261109"></script>
-  <script src="assets/js/setting-model.js?v=20261109"></script>
-  <script src="assets/js/config-groom.js?v=20261109"></script>
+  <script src="assets/js/config-setting.js?v=20261122"></script>
+  <script src="assets/js/setting-model.js?v=20261122"></script>
+  <script src="assets/js/config-groom.js?v=20261122"></script>
   <script>
     window.CARD_ENABLED = { groom: window.WEDDING_CONFIG.enabled !== false };
     window.CARD_IMAGES = window.WEDDING_CONFIG.images;
+    window.CARD_UI = window.WEDDING_CONFIG.ui;
   </script>
-  <script src="assets/js/config-bride.js?v=20261109"></script>
+  <script src="assets/js/config-bride.js?v=20261122"></script>
   <script>
     // Thiệp nào tắt trong Setting thì ẩn. Chỉ còn 1 thiệp thì chuyển thẳng tới thiệp đó.
     CARD_ENABLED.bride = WEDDING_CONFIG.enabled !== false;
@@ -197,6 +203,8 @@
     const images = WEDDING_CONFIG.images || CARD_IMAGES || {};
     if (images.background) document.documentElement.style.setProperty("--bg-image", `url("${encodeURI(images.background)}")`);
     if (images.wave) document.documentElement.style.setProperty("--wave-image", `url("${encodeURI(images.wave)}")`);
+    const ui = WEDDING_CONFIG.ui || CARD_UI || {};
+    document.documentElement.classList.toggle("no-bg-overlay", ui.backgroundOverlay === false);
     const cards = [...document.querySelectorAll("[data-side]")].filter(card => {
       card.hidden = !CARD_ENABLED[card.dataset.side];
       return !card.hidden;
