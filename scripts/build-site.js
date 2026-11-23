@@ -1,6 +1,7 @@
 // Tạo thư mục web để deploy từ dữ liệu Setting (config-setting.js). Chạy: node scripts/build-site.js [thư mục ra, mặc định _site]
 // - 2 thiệp luôn được tạo lại theo Setting, nên lựa chọn trong Setting (tắt thiệp, ẩn nhà kia...) tự áp dụng khi deploy.
-// - Không publish dữ liệu gốc (chứa thông tin cả 2 nhà, config-setting.js được để rỗng), trang Setting, và ảnh bản đồ của nhà đã tắt thiệp.
+// - Không publish dữ liệu gốc (chứa thông tin cả 2 nhà, config-setting.js được để rỗng), trang Setting, và ảnh bản đồ của nhà đã tắt thiệp
+//   hoặc đang ẩn.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -16,9 +17,9 @@ function build(outDir) {
   const model = M.normalizeModel(JSON.parse(JSON.stringify(context.window.WEDDING_SETTING)));
   const configs = M.SIDES.map(side => M.buildConfig(model, side));
 
-  // Ảnh bản đồ không còn thiệp nào dùng (nhà đã tắt thiệp) thì không publish.
+  // Ảnh bản đồ không còn thiệp nào dùng (nhà đã tắt thiệp, ảnh đang ẩn) thì không publish.
   const used = JSON.stringify(configs);
-  M.SIDES.map(side => model.families[side].image)
+  M.SIDES.flatMap(side => M.mapImages(model.families[side]))
     .filter(image => image && !used.includes(JSON.stringify(image)))
     .forEach(image => SKIP.add(image));
 

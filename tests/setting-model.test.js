@@ -53,11 +53,11 @@ assert.strictEqual(b.dates.weddingDate, model.families.bride.dates.weddingDate);
 
 // Sửa ở Setting một lần, cả hai thiệp đổi theo.
 model.text.albumTitle = "Album mới";
-model.families.bride.address = "Địa chỉ mới";
+model.families.bride.ceremony.address = "Địa chỉ mới";
 for (const side of M.SIDES) {
   const config = M.buildConfig(model, side);
   assert.strictEqual(config.text.albumTitle, "Album mới");
-  assert.strictEqual(config.events.find(e => e.key === "bride").address, "Địa chỉ mới");
+  assert.strictEqual(config.events.find(e => e.key === "bride").ceremony.address, "Địa chỉ mới");
 }
 
 // Tắt thiệp nhà trai: thiệp nhà trai không mang dữ liệu, thiệp nhà gái ẩn thông tin nhà trai.
@@ -65,12 +65,13 @@ const off = M.normalizeModel(loadScript("assets/js/config-setting.js", "WEDDING_
 off.families.groom.enabled = false;
 off.families.bride.enabled = true;
 off.families.groom.ceremony.title = "Lễ riêng nhà trai";
-off.families.groom.image = "assets/images/rieng-nha-trai.png";
+off.families.groom.reception.image = "assets/images/rieng-nha-trai.png";
+off.families.groom.reception.showImage = true;
 assert.deepStrictEqual(M.buildConfig(off, "groom"), { side: "groom", enabled: false });
 const brideOnly = M.buildConfig(off, "bride");
 assert.deepStrictEqual(brideOnly.events.map(e => e.key), ["bride"]);
 assert.ok(!JSON.stringify(brideOnly).includes(off.families.groom.ceremony.title), "thiệp nhà gái còn thông tin lễ nhà trai");
-assert.ok(!JSON.stringify(brideOnly).includes(off.families.groom.image), "thiệp nhà gái còn bản đồ nhà trai");
+assert.ok(!JSON.stringify(brideOnly).includes(off.families.groom.reception.image), "thiệp nhà gái còn bản đồ nhà trai");
 
 // Thiệp nhà trai chọn chỉ hiện lễ nhà mình: không mang thông tin/vị trí nhà gái; thiệp nhà gái vẫn hiện cả 2 nhà.
 const own = M.normalizeModel(loadScript("assets/js/config-setting.js", "WEDDING_SETTING"));
@@ -78,12 +79,44 @@ own.families.groom.enabled = true;
 own.families.bride.enabled = true;
 own.families.groom.showOtherFamily = false;
 own.families.bride.showOtherFamily = true;
-own.families.bride.address = "Địa chỉ bí mật nhà gái";
+own.families.bride.reception.address = "Địa chỉ bí mật nhà gái";
+own.families.bride.reception.mapUrl = "https://maps.example/nha-gai";
+own.families.bride.reception.showMap = true;
 const groomOwn = M.buildConfig(own, "groom");
 assert.deepStrictEqual(groomOwn.events.map(e => e.key), ["groom"]);
 assert.ok(!JSON.stringify(groomOwn).includes("Địa chỉ bí mật nhà gái"), "thiệp nhà trai còn địa chỉ nhà gái");
-assert.ok(!JSON.stringify(groomOwn).includes(own.families.bride.mapUrl + '"'), "thiệp nhà trai còn link bản đồ nhà gái");
+assert.ok(!JSON.stringify(groomOwn).includes(own.families.bride.reception.mapUrl), "thiệp nhà trai còn link bản đồ nhà gái");
 assert.deepStrictEqual(M.buildConfig(own, "bride").events.map(e => e.key), ["bride", "groom"]);
+
+// Tiệc cưới và lễ cưới: mỗi cái có địa chỉ, link bản đồ, ảnh bản đồ riêng; link và ảnh mặc định ẩn, ẩn thì thiệp không mang theo.
+const places = M.normalizeModel({ couple: {}, families: { groom: {
+  reception: { time: "17:00", address: "Nhà hàng Hoa Sen", mapUrl: "https://maps.example/tiec", image: "assets/images/tiec.png" },
+  ceremony: { time: "08:00", address: "Thôn 3", mapUrl: "https://maps.example/nha", showMap: true, image: "assets/images/nha.png", showImage: true }
+} } });
+assert.strictEqual(M.defaultModel().families.groom.reception.showImage, false, "ảnh bản đồ mặc định phải ẩn");
+assert.strictEqual(M.defaultModel().families.groom.reception.showMap, false, "link bản đồ mặc định phải ẩn");
+const placeEvent = M.buildConfig(places, "groom").events[0];
+assert.deepStrictEqual(placeEvent.reception, { title: "", time: "17:00", address: "Nhà hàng Hoa Sen", mapUrl: "", image: "" });
+assert.deepStrictEqual(placeEvent.ceremony, { title: "", time: "08:00", address: "Thôn 3", mapUrl: "https://maps.example/nha", image: "assets/images/nha.png" });
+assert.deepStrictEqual(M.mapImages(places.families.groom), ["assets/images/tiec.png", "assets/images/nha.png"]);
+assert.ok(M.assetPaths(places).includes("assets/images/tiec.png"), "ảnh bản đồ đang ẩn vẫn phải được sao lưu");
+
+// Dữ liệu bản cũ (1 địa chỉ / link / ảnh bản đồ cho mỗi nhà): chép sang cả tiệc cưới lẫn lễ cưới, không ghi đè giá trị mới.
+const oldPlaces = M.normalizeModel({ couple: {}, families: {
+  groom: { address: "Thôn 3", mapUrl: "https://maps.example/cu", image: "assets/images/cu.png", imageAlt: "Bản đồ", reception: { time: "17:00" } },
+  bride: { address: "Thôn 4", reception: { address: "Nhà hàng" } }
+} });
+for (const key of ["reception", "ceremony"]) {
+  assert.deepStrictEqual(oldPlaces.families.groom[key], {
+    title: "", time: key === "reception" ? "17:00" : "", address: "Thôn 3", mapUrl: "https://maps.example/cu", showMap: false,
+    image: "assets/images/cu.png", showImage: false
+  });
+}
+assert.strictEqual(oldPlaces.families.bride.reception.address, "Nhà hàng");
+assert.strictEqual(oldPlaces.families.bride.ceremony.address, "Thôn 4");
+for (const key of ["address", "mapUrl", "image", "imageAlt"]) {
+  assert.ok(!(key in oldPlaces.families.groom), `dữ liệu mới không còn trường cũ ${key}`);
+}
 
 // Hướng ảnh album: giữ giá trị hợp lệ, giá trị lạ/thiếu thành "" (thiệp tự đo).
 const albumModel = M.normalizeModel({ album: [
@@ -117,7 +150,7 @@ backupModel.images.background = "assets/images/bg.png";
 backupModel.images.wave = "https://example.com/wave.png";
 const paths = M.assetPaths(backupModel);
 for (const p of [backupModel.images.cover, backupModel.images.couple, "assets/images/bg.png", backupModel.music.src,
-  backupModel.families.groom.image, backupModel.families.bride.image, ...backupModel.album.map(i => i.src)]) {
+  ...M.mapImages(backupModel.families.groom), ...M.mapImages(backupModel.families.bride), ...backupModel.album.map(i => i.src)]) {
   assert.ok(paths.includes(p), `thiếu ${p} trong danh sách xuất`);
 }
 assert.ok(!paths.includes("https://example.com/wave.png"), "link ngoài không cần xuất");
@@ -158,9 +191,11 @@ for (const p of ["Setting", "tests", "scripts", ".git", ".github", "CLAUDE.md"])
   assert.ok(!fs.existsSync(path.join(site, p)), `bản deploy không được có ${p}`);
 }
 for (const side of M.SIDES) {
-  const image = real.families[side].image;
-  if (M.isProjectAsset(image) && fs.existsSync(path.join(root, image))) {
-    assert.strictEqual(fs.existsSync(path.join(site, image)), real.families[side].enabled, `ảnh bản đồ ${side} publish sai theo bật/tắt thiệp`);
+  for (const image of M.mapImages(real.families[side])) {
+    if (M.isProjectAsset(image) && fs.existsSync(path.join(root, image))) {
+      const shown = M.SIDES.some(card => M.buildConfig(real, card).events?.some(e => e.reception.image === image || e.ceremony.image === image));
+      assert.strictEqual(fs.existsSync(path.join(site, image)), shown, `ảnh bản đồ ${image} publish sai theo bật/tắt thiệp, ẩn/hiện ảnh`);
+    }
   }
 }
 fs.rmSync(site, { recursive: true, force: true });

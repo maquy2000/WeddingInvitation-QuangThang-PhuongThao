@@ -5,20 +5,23 @@
   const ORIENTATIONS = ["portrait", "landscape", "square"];
   const BACKUP_FORMAT = "wedding-setting-backup";
 
+  // Tiệc cưới (reception) / lễ cưới (ceremony) của 1 nhà: mỗi cái có địa chỉ, link bản đồ, ảnh bản đồ (QR) riêng.
+  // Tiệc cưới: địa chỉ nơi tổ chức tiệc. Lễ cưới: địa chỉ nhà.
+  // showMap / showImage = hiện nút bản đồ (link) / ảnh bản đồ trên thiệp, mặc định ẩn.
+  function defaultPlace() {
+    return { title: "", time: "", address: "", mapUrl: "", showMap: false, image: "", showImage: false };
+  }
+
   function defaultFamily(key) {
     return {
       enabled: true,
-      // false = thiệp nhà này chỉ hiện lễ của nhà mình, không mang thông tin/vị trí nhà kia.
+      // false = thiệp nhà này chỉ hiện tiệc, lễ của nhà mình, không mang thông tin/vị trí nhà kia.
       showOtherFamily: true,
       label: key === "groom" ? "Nhà trai" : "Nhà gái",
       invitationTitle: "",
       dates: { weddingDate: "", coverDate: "", displayDate: "" },
-      reception: { title: "", time: "" },
-      ceremony: { title: "", time: "" },
-      address: "",
-      mapUrl: "",
-      image: "",
-      imageAlt: ""
+      reception: defaultPlace(),
+      ceremony: defaultPlace()
     };
   }
 
@@ -95,19 +98,37 @@
       alt: (item && item.alt) || "",
       orientation: ORIENTATIONS.includes(item && item.orientation) ? item.orientation : ""
     }));
+    // Bản cũ chỉ có 1 địa chỉ / link bản đồ / ảnh bản đồ cho mỗi nhà, dùng cho cả tiệc lẫn lễ: chép sang cả 2.
+    SIDES.forEach(side => {
+      const old = data && data.families && data.families[side];
+      if (!old || typeof old !== "object") return;
+      ["address", "mapUrl", "image"].forEach(key => {
+        if (typeof old[key] !== "string") return;
+        [model.families[side].reception, model.families[side].ceremony].forEach(place => {
+          if (!place[key]) place[key] = old[key];
+        });
+      });
+    });
     return model;
+  }
+
+  // Link / ảnh bản đồ đang ẩn thì không đưa vào thiệp (bản deploy cũng không publish ảnh đó).
+  function placeFrom(place) {
+    return {
+      title: place.title,
+      time: place.time,
+      address: place.address,
+      mapUrl: place.showMap ? place.mapUrl : "",
+      image: place.showImage ? place.image : ""
+    };
   }
 
   function eventFromFamily(key, family) {
     return {
       key,
       label: family.label,
-      ceremony: { ...family.ceremony },
-      reception: { ...family.reception },
-      address: family.address,
-      mapUrl: family.mapUrl,
-      image: family.image,
-      imageAlt: family.imageAlt
+      reception: placeFrom(family.reception),
+      ceremony: placeFrom(family.ceremony)
     };
   }
 
@@ -171,11 +192,16 @@
   }
 
   // Ảnh/nhạc trong project mà dữ liệu đang dùng, để xuất kèm file sao lưu.
+  // Ảnh bản đồ của tiệc cưới và lễ cưới 1 nhà (kể cả ảnh đang ẩn).
+  function mapImages(family) {
+    return [family.reception.image, family.ceremony.image];
+  }
+
   function assetPaths(model) {
     const paths = [
       ...Object.values(model.images),
       model.music.src,
-      ...SIDES.map(side => model.families[side].image),
+      ...SIDES.flatMap(side => mapImages(model.families[side])),
       ...model.album.map(item => item.src)
     ];
     return [...new Set(paths.filter(isProjectAsset))];
@@ -225,7 +251,7 @@
     return { "assets/js/config-setting.js": serializeSetting(model) };
   }
 
-  const api = { SIDES, ORIENTATIONS, orientationOf, defaultModel, normalizeModel, buildConfig, serializeConfig, serializeSetting, isProjectAsset, assetPaths, unusedAssets, serializeBackup, parseSettingText, configFiles };
+  const api = { SIDES, ORIENTATIONS, orientationOf, defaultModel, normalizeModel, buildConfig, serializeConfig, serializeSetting, isProjectAsset, mapImages, assetPaths, unusedAssets, serializeBackup, parseSettingText, configFiles };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.SettingModel = api;
 })(typeof window !== "undefined" ? window : globalThis);

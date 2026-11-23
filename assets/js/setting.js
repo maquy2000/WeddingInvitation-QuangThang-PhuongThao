@@ -18,14 +18,16 @@ const familyFields = [
   { path: "dates.weddingDate", label: "Ngày giờ đếm ngược (giờ VN)", type: "datetime" },
   { path: "dates.coverDate", label: "Ngày hiển thị ở bìa" },
   { path: "dates.displayDate", label: "Ngày hiển thị ngắn (trang chủ)" },
-  { path: "reception.title", label: "Tiêu đề tiệc cưới (cỗ)" },
-  { path: "reception.time", label: "Thời gian tiệc cưới (cỗ)" },
-  { path: "ceremony.title", label: "Tiêu đề lễ" },
-  { path: "ceremony.time", label: "Thời gian lễ" },
-  { path: "address", label: "Địa chỉ", type: "textarea", wide: true },
-  { path: "mapUrl", label: "Link Google Maps", wide: true },
-  { path: "image", label: "Ảnh bản đồ", type: "image", wide: true },
-  { path: "imageAlt", label: "Mô tả ảnh bản đồ (alt)", wide: true }
+  { path: "reception.title", label: "Tiệc cưới: tiêu đề", hint: "Ví dụ: Tiệc cưới - Nhà trai" },
+  { path: "reception.time", label: "Tiệc cưới: thời gian" },
+  { path: "reception.address", label: "Tiệc cưới: địa chỉ nơi tổ chức tiệc", type: "textarea", wide: true },
+  { path: "reception.mapUrl", label: "Tiệc cưới: link Google Maps", wide: true, show: "reception.showMap" },
+  { path: "reception.image", label: "Tiệc cưới: ảnh bản đồ / QR", type: "image", wide: true, show: "reception.showImage" },
+  { path: "ceremony.title", label: "Lễ cưới: tiêu đề", hint: "Ví dụ: Lễ thành hôn - Nhà trai" },
+  { path: "ceremony.time", label: "Lễ cưới: thời gian" },
+  { path: "ceremony.address", label: "Lễ cưới: địa chỉ nhà", type: "textarea", wide: true },
+  { path: "ceremony.mapUrl", label: "Lễ cưới: link Google Maps", wide: true, show: "ceremony.showMap" },
+  { path: "ceremony.image", label: "Lễ cưới: ảnh bản đồ / QR", type: "image", wide: true, show: "ceremony.showImage" }
 ];
 
 const sections = [
@@ -44,7 +46,7 @@ const sections = [
   {
     id: "families",
     title: "Thông tin nhà trai & nhà gái",
-    note: "Tắt thiệp một nhà: link thiệp đó chỉ hiện \"Thiệp chưa sẵn sàng\", trang chọn thiệp ẩn thiệp đó, thiệp nhà còn lại ẩn mọi thông tin của nhà này (lễ, địa chỉ, bản đồ).",
+    note: "Tắt thiệp một nhà: link thiệp đó chỉ hiện \"Thiệp chưa sẵn sàng\", trang chọn thiệp ẩn thiệp đó, thiệp nhà còn lại ẩn mọi thông tin của nhà này (lễ, địa chỉ, bản đồ). Tiệc cưới tổ chức ở nơi khác nhà thì ghi địa chỉ nơi đó vào ô địa chỉ tiệc cưới; tiệc ở nhà thì ghi địa chỉ nhà vào cả 2 ô. Tiệc cưới (giờ, địa chỉ, ảnh và nút bản đồ) hiện ở khung lời mời của thiệp nhà đó; lễ cưới hiện ở phần Thông tin buổi lễ. Link Google Maps (nút Xem bản đồ) và ảnh bản đồ mặc định không hiện trên thiệp, muốn hiện thì chọn ô vuông trước tên ô đó.",
     custom: renderFamilies
   },
   {
@@ -82,7 +84,7 @@ const sections = [
     toggle: "ui.sections.story",
     fields: [
       { path: "images.couple", label: "Ảnh cặp đôi", type: "image", wide: true },
-      { path: "ui.sections.invitation", label: "Hiện khung lời mời (tiệc cưới + địa điểm)", type: "checkbox", wide: true },
+      { path: "ui.sections.invitation", label: "Hiện khung lời mời (giờ, địa điểm, bản đồ tiệc cưới)", type: "checkbox", wide: true },
       { path: "text.invitationEyebrow", label: "Dòng chữ nhỏ" },
       { path: "text.invitationDescription", label: "Lời mời", type: "textarea", wide: true }
     ]
@@ -91,7 +93,7 @@ const sections = [
     id: "event",
     title: "Thông tin buổi lễ",
     toggle: "ui.sections.event",
-    note: "Hiện lễ của cả 2 nhà (nhà nào tắt thiệp, hoặc bỏ chọn \"Hiện cả thông tin lễ của nhà kia\", thì ẩn), nhà của thiệp đứng trước. Thời gian lễ sửa ở phần Thông tin nhà trai & nhà gái.",
+    note: "Hiện lễ cưới của cả 2 nhà (nhà nào tắt thiệp, hoặc bỏ chọn \"Hiện cả thông tin lễ của nhà kia\", thì ẩn), nhà của thiệp đứng trước. Thời gian, địa chỉ nhà, bản đồ của lễ sửa ở phần Thông tin nhà trai & nhà gái.",
     fields: [
       { path: "text.eventEyebrow", label: "Dòng chữ nhỏ" },
       { path: "text.eventTitle", label: "Tiêu đề" }
@@ -452,6 +454,14 @@ function fieldEl(field, prefix = "") {
   } else {
     control = el("input", { type: "text", value: value || "", placeholder: field.hint || "" });
     control.addEventListener("input", () => setPath(path, control.value));
+  }
+
+  // field.show: ô chọn hiện/ẩn trên thiệp đặt trước tên ô. Khung ngoài là div để bấm ảnh xem trước không bật/tắt ô chọn.
+  if (field.show) {
+    const showPath = prefix + field.show;
+    const show = el("input", { type: "checkbox", checked: Boolean(getPath(showPath)), title: "Chọn để hiện trên thiệp" });
+    show.addEventListener("change", () => setPath(showPath, show.checked));
+    return el("div", { class: `field${wide}` }, [el("label", { class: "show-toggle" }, [show, field.label]), control]);
   }
 
   return el("label", { class: `field${wide}` }, [el("span", { textContent: field.label }), control]);

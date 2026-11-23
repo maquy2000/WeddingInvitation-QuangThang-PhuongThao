@@ -189,12 +189,15 @@ function renderInviteSummary() {
     </div>
     <div class="invite-address">
       <span>Địa điểm</span>
-      <strong>${escapeHtml(selectedEvent.address || "")}</strong>
+      <strong>${escapeHtml(reception.address || "")}</strong>
+      ${reception.image ? `<img class="invite-map" src="${escapeHtml(asset(reception.image))}" alt="Bản đồ tiệc cưới" />` : ""}
+      ${reception.mapUrl ? `<a class="outline-btn" href="${escapeHtml(reception.mapUrl)}" target="_blank" rel="noreferrer">Xem bản đồ</a>` : ""}
     </div>
   `;
 }
 
-// Lễ thành hôn / lễ vu quy hiển thị cả hai nhà. Tiệc cưới chỉ lấy một nhà theo config.side.
+// Lễ thành hôn / lễ vu quy hiển thị cả hai nhà. Tiệc cưới (kèm ảnh, nút bản đồ) chỉ ở khung lời mời, lấy nhà theo config.side.
+// Ảnh bản đồ / nút bản đồ chỉ có khi chọn hiện trong Setting.
 function renderEvents() {
   const eventGrid = $("eventGrid");
   if (!eventGrid) return;
@@ -205,7 +208,7 @@ function renderEvents() {
 
     return `
       <article class="event-card">
-        <img src="${escapeHtml(asset(event.image))}" alt="${escapeHtml(event.imageAlt || event.label || "")}" />
+        ${ceremony.image ? `<img src="${escapeHtml(asset(ceremony.image))}" alt="Bản đồ ${escapeHtml(event.label || "")}" />` : ""}
         <div>
           <span class="badge">${escapeHtml(event.label || "")}</span>
 
@@ -214,8 +217,8 @@ function renderEvents() {
             <p><b>Thời gian:</b> ${escapeHtml(ceremony.time || "")}</p>
           </div>
 
-          <p><b>Địa điểm:</b> ${escapeHtml(event.address || "")}</p>
-          <a class="outline-btn" href="${escapeHtml(event.mapUrl || "#")}" target="_blank" rel="noreferrer">Xem bản đồ</a>
+          <p><b>Địa điểm:</b> ${escapeHtml(ceremony.address || "")}</p>
+          ${ceremony.mapUrl ? `<a class="outline-btn" href="${escapeHtml(ceremony.mapUrl)}" target="_blank" rel="noreferrer">Xem bản đồ</a>` : ""}
         </div>
       </article>
     `;

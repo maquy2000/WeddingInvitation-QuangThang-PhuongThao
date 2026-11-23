@@ -63,7 +63,7 @@ Khi deploy, `scripts/build-site.js` tạo sẵn dữ liệu riêng cho từng th
 | Phần | Nội dung |
 |---|---|
 | Thông tin chung | Tên chú rể, cô dâu; nhạc nền; tự cuộn trang |
-| Nhà trai & nhà gái | Bật/tắt thiệp từng nhà, địa chỉ, link Google Maps, ảnh bản đồ, giờ tiệc (cỗ), giờ lễ, ngày đếm ngược, ngày hiển thị, tiêu đề lời mời |
+| Nhà trai & nhà gái | Bật/tắt thiệp từng nhà; tiệc cưới (tiêu đề, giờ, địa chỉ nơi tổ chức tiệc, link Google Maps, ảnh bản đồ/QR); lễ cưới (tiêu đề, giờ, địa chỉ nhà, link Google Maps, ảnh bản đồ/QR); ô vuông trước link / ảnh để hiện trên thiệp; ngày đếm ngược, ngày hiển thị, tiêu đề lời mời |
 | Bìa | Dòng chữ, nút mở thiệp, ảnh bìa |
 | Ảnh nền | Ảnh nền nội dung thiệp, ảnh trang trí khung trang chủ (wave). Để trống = ảnh mặc định. Ô *Phủ lớp kem lên ảnh nền*: bỏ chọn để ảnh nền hiện đúng màu (dùng cho nền có màu riêng, ví dụ nền xanh sage) |
 | Trang chủ & đếm ngược | Lời giới thiệu, mô tả, bật/tắt đồng hồ |
@@ -108,6 +108,15 @@ Bỏ chọn **Bật thiệp của nhà này** trong phần Nhà trai & nhà gái
 - Thiệp nhà còn lại ẩn mọi thông tin của nhà đã tắt (lễ, địa chỉ, bản đồ).
 - Thông tin nhà đã tắt vẫn nằm trong `config-setting.js` trên máy/trong git, nhưng **không được publish**: bản deploy để rỗng `config-setting.js`, không có trang Setting và ảnh bản đồ của nhà đã tắt. Lưu ý repo GitHub công khai thì ai cũng đọc được file trong repo.
 
+### Tiệc cưới và lễ cưới
+
+- Mỗi nhà có 2 địa chỉ: **địa chỉ tiệc cưới** (nơi tổ chức tiệc) và **địa chỉ nhà** (nơi làm lễ). Tiệc tổ chức ở nơi khác thì ghi đúng địa chỉ nơi đó vào ô tiệc cưới; tiệc ở nhà thì ghi địa chỉ nhà vào cả 2 ô.
+- **Tiệc cưới** hiện ở khung lời mời (cạnh ảnh cặp đôi) của thiệp nhà đó: giờ, địa điểm, ảnh bản đồ/QR và nút *Xem bản đồ* của tiệc.
+- **Lễ cưới** hiện ở phần *Thông tin buổi lễ* như trước (thẻ mỗi nhà: ảnh bản đồ/QR, tiêu đề, thời gian, địa chỉ nhà, nút *Xem bản đồ* của lễ).
+- Link Google Maps chưa chọn hiện (hoặc để trống) thì không có nút bản đồ; ảnh chưa chọn hiện thì không có ảnh.
+- Tiệc cưới và lễ cưới mỗi cái có link Google Maps và ảnh bản đồ/QR riêng. Link và ảnh **mặc định không hiện**; mỗi cái có 1 ô vuông riêng ngay trước tên ô trong Setting, chọn để hiện. Link / ảnh đang ẩn không có trong thiệp, ảnh đang ẩn không được publish.
+- Dữ liệu bản cũ (1 địa chỉ, 1 link, 1 ảnh bản đồ cho mỗi nhà) tự chép sang cả tiệc cưới lẫn lễ cưới khi mở Setting / thiệp; bấm Lưu để ghi theo dạng mới.
+
 ### Chỉ hiện lễ của nhà mình
 
 Bỏ chọn **Hiện cả thông tin lễ của nhà kia** ở nhà nào thì thiệp nhà đó chỉ có lễ, địa chỉ, bản đồ của nhà mình; file thiệp không chứa thông tin nhà kia. Thiệp nhà kia vẫn được publish ở link riêng (`Groom/` hoặc `Bride/`), ai biết link vẫn mở được.
@@ -117,7 +126,7 @@ Bỏ chọn **Hiện cả thông tin lễ của nhà kia** ở nhà nào thì th
 - Mỗi ảnh có ô chọn **Dọc** (2:3), **Ngang** (3:2), **Vuông** (1:1) hoặc **Tự động** (thiệp tự đo theo ảnh thật).
 - Khi tải ảnh lên hoặc đổi đường dẫn, hướng được tự nhận diện; có thể sửa lại bằng tay.
 - Thiệp đặt ảnh trong một khung, xếp thành từng hàng cao bằng nhau. Cách chia hàng được chọn sao cho ít khoảng trống thừa nhất; album ít ảnh thì khung co lại và nằm giữa. Bấm vào ảnh để xem ảnh đầy đủ, không bị cắt.
-- Ảnh bản đồ của mỗi nhà hiển thị trong khung vuông, hiện đủ cả ảnh (dùng được cho ảnh QR).
+- Ảnh bản đồ (khi bật hiện) hiển thị trong khung vuông, hiện đủ cả ảnh (dùng được cho ảnh QR).
 
 ### Thứ tự theo thiệp
 
@@ -168,7 +177,7 @@ Project deploy tự động bằng GitHub Actions ([.github/workflows/deploy.yml
 2. Mỗi lần cập nhật: lưu trong Setting, rồi commit và push lên `main`. Workflow sẽ:
    - chạy test code;
    - chạy `node scripts/build-site.js` tạo thư mục `_site`: 2 thiệp được tạo lại theo `config-setting.js`, nên mọi lựa chọn trong Setting (tắt thiệp, chỉ hiện lễ nhà mình...) tự áp dụng, không cần sửa tay file nào;
-   - deploy `_site` lên GitHub Pages. `_site` có `config-setting.js` rỗng (không chứa dữ liệu) và **không có** trang `Setting/`, `tests/`, `scripts/` và ảnh bản đồ của nhà đã tắt thiệp.
+   - deploy `_site` lên GitHub Pages. `_site` có `config-setting.js` rỗng (không chứa dữ liệu) và **không có** trang `Setting/`, `tests/`, `scripts/` và ảnh bản đồ của nhà đã tắt thiệp hoặc đang ẩn.
 
    Muốn xem trước đúng bản sẽ deploy: `node scripts/build-site.js` rồi mở `_site/index.html`.
 

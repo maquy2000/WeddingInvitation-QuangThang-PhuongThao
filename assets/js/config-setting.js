@@ -6,7 +6,7 @@ window.WEDDING_SETTING = {
   },
   "music": {
     "enabled": true,
-    "src": "assets/audio/Bruno Mars - Marry You (Official Lyric Video).mp3"
+    "src": "assets/audio/Indila - Love Story (Official Music Video).mp3"
   },
   "text": {
     "coverEyebrow": "Wedding Invitation",
@@ -28,7 +28,7 @@ window.WEDDING_SETTING = {
   },
   "images": {
     "cover": "assets/images/sage-cover.svg",
-    "couple": "assets/images/main-BOP09847.JPG",
+    "couple": "assets/images/main-BOP08531.JPG",
     "gift": "assets/images/d3.svg",
     "background": "assets/images/sage-botanical.svg",
     "wave": "assets/images/sage-wave.svg"
@@ -54,22 +54,22 @@ window.WEDDING_SETTING = {
   },
   "album": [
     {
-      "src": "assets/images/ok-BOP07629.JPG",
+      "src": "assets/images/ok-BOP07629-1.JPG",
       "alt": "Ảnh album 1",
       "orientation": "portrait"
     },
     {
-      "src": "assets/images/ok-BOP08531.JPG",
+      "src": "assets/images/ok-BOP08535.JPG",
       "alt": "Ảnh album 2",
       "orientation": "portrait"
     },
     {
-      "src": "assets/images/ok-BOP08838.JPG",
+      "src": "assets/images/ok-BOP08838-1.JPG",
       "alt": "Ảnh album 3",
       "orientation": "portrait"
     },
     {
-      "src": "assets/images/ok-BOP09489.JPG",
+      "src": "assets/images/ok-BOP09489-1.JPG",
       "alt": "Ảnh album 4",
       "orientation": "portrait"
     }
@@ -92,16 +92,22 @@ window.WEDDING_SETTING = {
       },
       "reception": {
         "title": "Tiệc cưới - Nhà trai",
-        "time": "16:00, Thứ 7 ngày 5/12/2026"
+        "time": "16:00, Thứ 7 ngày 5/12/2026",
+        "address": "Trung Tâm Văn Hóa Thể Thao Tam Hiệp",
+        "mapUrl": "https://maps.app.goo.gl/D766Bj3Vo9dMzQFs7?g_st=az",
+        "showMap": true,
+        "image": "assets/images/tiec_nha_trai.png",
+        "showImage": true
       },
       "ceremony": {
         "title": "Lễ thành hôn - Nhà trai",
-        "time": "13:05, Chủ nhật 6/12/2026"
-      },
-      "address": "Thôn Tam Hiệp 3, Xã Hát Môn, Hà Nội",
-      "mapUrl": "https://www.google.com/maps/place/20%C2%B025'21.9%22N+106%C2%B020'01.0%22E/@20.4227647,106.333626,400m/data=!3m1!1e3!4m4!3m3!8m2!3d20.42275!4d106.3336111?entry=ttu&g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D",
-      "image": "assets/images/tiec_nha_trai.png",
-      "imageAlt": "Bản đồ nhà trai"
+        "time": "13:05, Chủ nhật 6/12/2026",
+        "address": "Thôn Tam Hiệp 3, Xã Hát Môn, Hà Nội",
+        "mapUrl": "https://www.google.com/maps/place/Qu%E1%BA%A7y+Thu%E1%BB%91c+Dung+N%E1%BB%A5/@21.0783235,105.6198151,117m/data=!3m1!1e3!4m6!3m5!1s0x313457a052dbb88f:0xe22ea6f821f656c0!8m2!3d21.0783567!4d105.6200005!16s%2Fg%2F11g6rl5k4t?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+        "showMap": true,
+        "image": "assets/images/nha trai.png",
+        "showImage": true
+      }
     },
     "bride": {
       "enabled": true,
@@ -115,16 +121,22 @@ window.WEDDING_SETTING = {
       },
       "reception": {
         "title": "Tiệc cưới - Nhà gái",
-        "time": "16:00, Thứ 7 ngày 5/12/2026"
+        "time": "16:00, Thứ 7 ngày 5/12/2026",
+        "address": "Nhà Văn hóa thôn 1",
+        "mapUrl": "https://maps.app.goo.gl/GXxCeMahx76JFBnc9?g_st=az",
+        "showMap": true,
+        "image": "assets/images/tiec_nha_gai.png",
+        "showImage": true
       },
       "ceremony": {
         "title": "Lễ vu quy - Nhà gái",
-        "time": "13:00, Chủ nhật 6/12/2026"
-      },
-      "address": "Thôn Tam Hiệp 4, Xã Hát Môn, Hà Nội",
-      "mapUrl": "https://www.google.com/maps",
-      "image": "assets/images/tiec_nha_gai.png",
-      "imageAlt": "Bản đồ nhà gái"
+        "time": "13:00, Chủ nhật 6/12/2026",
+        "address": "Thôn Tam Hiệp 4, Xã Hát Môn, Hà Nội",
+        "mapUrl": "https://www.google.com/maps/place/21%C2%B004'38.7%22N+105%C2%B037'02.7%22E/@21.077422,105.617406,933m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d21.077422!4d105.617406?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D",
+        "showMap": true,
+        "image": "assets/images/nha gai.png",
+        "showImage": true
+      }
     }
   }
 };
