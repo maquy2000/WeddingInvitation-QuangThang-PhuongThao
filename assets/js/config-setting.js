@@ -92,7 +92,7 @@ window.WEDDING_SETTING = {
       },
       "reception": {
         "title": "Tiệc cưới - Nhà trai",
-        "time": "16:00, Thứ 7 ngày 5/12/2026",
+        "time": "16:30, Thứ 7 ngày 5/12/2026",
         "address": "Trung Tâm Văn Hóa Thể Thao Tam Hiệp",
         "mapUrl": "https://maps.app.goo.gl/D766Bj3Vo9dMzQFs7?g_st=az",
         "showMap": true,
